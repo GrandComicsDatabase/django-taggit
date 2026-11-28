@@ -48,14 +48,18 @@ class TagAdmin(admin.ModelAdmin):
 
     def merge_tags_view(self, request):
         selected_tag_ids = request.session.get("selected_tag_ids", "").split(",")
+        # the target is one of the selected tags, chosen by id: names are not
+        # unique, and the database may compare them without case
+        selected_tags = Tag.objects.filter(
+            id__in=[tag_id for tag_id in selected_tag_ids if tag_id]
+        )
+        form = MergeTagsForm(tags=selected_tags)
         if request.method == "POST":
-            form = MergeTagsForm(request.POST)
+            form = MergeTagsForm(request.POST, tags=selected_tags)
             if form.is_valid():
-                new_tag_name = form.cleaned_data["new_tag_name"]
-                new_tag, created = Tag.objects.get_or_create(name=new_tag_name)
+                new_tag = form.cleaned_data["target_tag"]
                 with transaction.atomic():
-                    for tag_id in selected_tag_ids:
-                        tag = Tag.objects.get(id=tag_id)
+                    for tag in selected_tags.exclude(id=new_tag.id):
                         tagged_items = TaggedItem.objects.filter(tag=tag)
                         for tagged_item in tagged_items:
                             if TaggedItem.objects.filter(
@@ -80,7 +84,7 @@ class TagAdmin(admin.ModelAdmin):
                 self.message_user(request, "Form is invalid.", level="error")
 
         context = {
-            "form": MergeTagsForm(),
+            "form": form,
             "selected_tag_ids": selected_tag_ids,
         }
         return render(request, "admin/taggit/merge_tags_form.html", context)
