@@ -51,6 +51,7 @@ To merge your tags follow these steps:
 1. Navigate to the Tags page inside of the Taggit app
 2. Select the tags that you want to merge
 3. Use the dropdown action list and select `Merge selected tags` and then click `Go`
-4. This will redirect you onto a new page where you can insert the new tag name.
+4. This will redirect you onto a new page where you choose, among the
+   selected tags, the one to merge into.
 5. Click `Merge Tags`
 6. This will redirect you back to the tag list

@@ -54,10 +54,25 @@ class TagField(forms.CharField):
         return initial_value != data_value
 
 
+class MergeTagChoiceField(forms.ModelChoiceField):
+    """A choice of tag that shows its slug, as names can repeat."""
+
+    def label_from_instance(self, obj):
+        """Name and slug: the slug is unique, the name is not."""
+        return f"{obj.name} ({obj.slug})"
+
+
 class MergeTagsForm(forms.Form):
-    new_tag_name = forms.CharField(
-        label="New Tag Name",
-        max_length=100,
-        widget=forms.TextInput(attrs={"id": "id_new_tag_name"}),
-        help_text="Enter new or existing tag name",
+    """The tag, by id, that the other selected tags are merged into."""
+
+    target_tag = MergeTagChoiceField(
+        label="Merge into",
+        queryset=None,
+        widget=forms.RadioSelect,
+        help_text="Choose one of the selected tags",
     )
+
+    def __init__(self, *args, tags, **kwargs):
+        """Offer only the tags in ``tags``, the selected ones."""
+        super().__init__(*args, **kwargs)
+        self.fields["target_tag"].queryset = tags
